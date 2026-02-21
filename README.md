@@ -11,7 +11,7 @@
 这个项目是我做 Agent 工程化练习的一个最小可运行样例，目标是把“数据抓取 + 推理生成 + 可交互前端”串成一个端到端闭环，并在过程中实践：
 - FastAPI 服务拆分与流式接口设计（SSE）
 - 前后端状态管理（报告会话、追问上下文）
-- 上线前的安全与开源准备（配置模板、敏感信息隔离、错误脱敏）
+- 开发与部署流程规范化（配置模板、接口约束、错误处理）
 
 参考教程：  
 https://datawhalechina.github.io/hello-agents
@@ -121,12 +121,6 @@ python start.py
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - 环境变量：按 `.env` 填，至少配置 `LLM_API_KEY`
-
-## 安全提示（公开仓库前）
-
-- 不要提交 `.env`（仓库已默认忽略）
-- 使用 `.env.example` 作为配置模板
-- 若 API Key 曾暴露，请先在服务商后台轮换后再公开仓库
 
 ## 重写拆解逻辑
 
