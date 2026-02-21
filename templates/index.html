@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinReport-SingleAgent</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon-zoom.svg" />
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-background"></div>
+
+  <!-- A wrapper to allow split view side-by-side -->
+  <div class="split-layout">
+    <!-- Left Side Panel (Sessions) -->
+    <aside class="left-sidebar" id="left-sidebar">
+      <div class="left-sidebar-header">
+        <button id="new-session-btn" class="primary-btn" title="新建研报对话">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          新的研报
+        </button>
+      </div>
+      <div class="session-list" id="session-list">
+        <!-- Sessions will be injected here by JS -->
+      </div>
+    </aside>
+
+    <main class="app-shell" id="main-view">
+      <header class="topbar">
+        <div class="logo-area">
+          <h1>FinReport</h1>
+          <span class="badge">Deep Research</span>
+        </div>
+      </header>
+
+      <section id="chat-window" class="chat-window">
+        <!-- Welcome message -->
+        <div class="welcome-container">
+          <h2 id="dynamic-greeting">你好，</h2>
+          <h2 class="gradient-text">今天我们来分析哪只股票？</h2>
+          <div class="quick-actions">
+            <button type="button" class="quick-bubble" title="全球最大的GPU制造和AI算力提供商"
+              onclick="quickSubmit('NVDA')">NVDA-英伟达</button>
+            <button type="button" class="quick-bubble" title="全球领先的消费电子和软件服务公司"
+              onclick="quickSubmit('AAPL')">AAPL-苹果</button>
+            <button type="button" class="quick-bubble" title="全球领先的新能源汽车及清洁能源公司"
+              onclick="quickSubmit('TSLA')">TSLA-特斯拉</button>
+            <button type="button" class="quick-bubble" title="中国最大的电子商务和云计算企业"
+              onclick="quickSubmit('BABA')">BABA-阿里巴巴</button>
+            <button type="button" class="quick-bubble" title="中国领先的互娱、社交网络与科技公司"
+              onclick="quickSubmit('TCEHY')">TCEHY-腾讯</button>
+            <button type="button" class="quick-bubble" title="主打高性价比和社交拼团的创新型跨境电商"
+              onclick="quickSubmit('PDD')">PDD-拼多多</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="composer-wrap">
+        <div class="composer-container">
+          <form id="report-form" class="composer">
+            <textarea id="ticker" name="ticker" rows="1" maxlength="50" placeholder="输入股票代码（如：AAPL，NVDA）开始深度研究"
+              required></textarea>
+            <div class="composer-actions">
+              <button id="submit-btn" type="submit" aria-label="Send">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <!-- Loading State Component -->
+          <div id="loading-action"
+            style="display: none; justify-content: center; align-items: center; padding: 20px 0;">
+            <div class="loading-pill">
+              <div class="lds-ellipsis">
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+              </div>
+              <span>正在深度分析并生成报告...</span>
+            </div>
+          </div>
+
+          <!-- Post-Report Chat Toggle Action -->
+          <div id="post-report-action" style="display: none; position: relative; width: 100%;">
+            <div class="hint-bubble">
+              💡 提示：您可以划选上方报告中的文字，或直接点击此处进行提问
+            </div>
+            <button id="open-chat-action-btn" class="chat-action-btn" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              开启右侧对话分析
+            </button>
+          </div>
+
+          <p id="status" class="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Side Panel Chat -->
+    <aside class="side-panel" id="side-chat-panel">
+      <header class="side-panel-header">
+        <h2>对话分析</h2>
+        <button id="close-chat-btn" class="icon-btn" title="关闭对话">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="chat-history" id="chat-history">
+        <div class="msg-assistant">
+          <p>您好！报告生成后，您可以划选报告中的段落来向我提问，或者直接在此输入您的疑问。</p>
+        </div>
+      </div>
+
+      <div class="chat-composer-wrap">
+        <div id="quote-staging" class="quote-staging" style="display: none;">
+          <div class="quote-content" id="quote-text"></div>
+          <button type="button" id="remove-quote-btn" class="icon-btn" title="取消引用">✕</button>
+        </div>
+        <form id="chat-form" class="chat-composer">
+          <textarea id="chat-input" rows="1" placeholder="在这里提问..."></textarea>
+          <button id="chat-submit-btn" type="submit" aria-label="Send Chat">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Quote Button that appears on text selection -->
+  <button id="floating-quote-btn" class="floating-quote-btn" style="display: none;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+      stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+    </svg>
+    <span>引用</span>
+  </button>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>删除对话</h3>
+      </div>
+      <div class="modal-body">
+        <p>确定要删除这条对话吗？</p>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="modal-btn cancel-btn">取消</button>
+        <button id="modal-delete-btn" class="modal-btn delete-btn">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div id="rename-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>重命名对话</h3>
+      </div>
+      <div class="modal-body">
+        <p>请输入新的对话名称</p>
+        <input id="rename-input" class="modal-input" type="text" maxlength="80" placeholder="例如：AAPL 短线策略复盘" />
+      </div>
+      <div class="modal-actions">
+        <button id="rename-cancel-btn" class="modal-btn cancel-btn">取消</button>
+        <button id="rename-save-btn" class="modal-btn save-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/script.js?v=14"></script>
+</body>
+
+</html>
+
